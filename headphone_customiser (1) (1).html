@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modular Headphones — Customise Yours</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #b8b5d4;
+    --card: rgba(255,255,255,0.92);
+    --accent: #6c63a8;
+    --accent-light: #9b94d1;
+    --dark: #3a3660;
+    --text: #2d2a4a;
+    --radius: 18px;
+    --shadow: 0 6px 24px rgba(58,54,96,0.15);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #c5c1e0 0%, #a8a3cc 50%, #8e88b8 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 0 0 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 36px 20px 18px;
+  }
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(58,54,96,0.25);
+    letter-spacing: -0.5px;
+  }
+  header h1 span { font-weight: 600; opacity: 0.85; font-size: 0.65em; display: block; margin-top: 2px; }
+  header p { color: rgba(255,255,255,0.85); font-size: 1.05rem; margin-top: 6px; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .tech-badge {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 5px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── Layout ── */
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding: 0 24px;
+  }
+  @media (max-width: 780px) {
+    .app { grid-template-columns: 1fr; }
+  }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px 24px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .preview-panel h2 { font-size: 1rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+
+  /* ── SVG Headphone ── */
+  .hp-preview { width: 260px; height: 260px; position: relative; }
+  .hp-preview svg { width: 100%; height: 100%; }
+
+  .config-summary {
+    margin-top: 20px;
+    width: 100%;
+    background: rgba(108,99,168,0.07);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+  .config-summary .label { font-weight: 700; color: var(--accent); }
+  .price-line { margin-top: 14px; font-size: 1.15rem; font-weight: 800; color: var(--dark); text-align: center; }
+
+  /* ── Options Panel ── */
+  .options-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .option-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+  }
+  .option-card h3 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .option-card h3 .icon { font-size: 1.2rem; }
+
+  /* ── Colour swatches ── */
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatch {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.selected {
+    border-color: var(--dark);
+    box-shadow: 0 0 0 3px rgba(108,99,168,0.35);
+  }
+  .swatch-label {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.62rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--text);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .swatch:hover .swatch-label,
+  .swatch.selected .swatch-label { opacity: 1; }
+
+  /* ── Pill selectors (material, size, mode, type) ── */
+  .pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 2px solid var(--accent-light);
+    background: transparent;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { background: rgba(108,99,168,0.1); }
+  .pill.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .pill .sub { display: block; font-weight: 400; font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+
+  /* ── Stamp grid ── */
+  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+  .stamp-btn {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 2px solid var(--accent-light);
+    background: #fff;
+    font-size: 2rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.15s;
+  }
+  .stamp-btn:hover { background: rgba(108,99,168,0.08); transform: scale(1.06); }
+  .stamp-btn.selected { background: var(--accent); border-color: var(--accent); }
+  .stamp-btn.selected .stamp-name { color: #fff; }
+  .stamp-name { font-size: 0.6rem; font-weight: 700; color: var(--text); }
+  .stamp-extra { font-size: 0.55rem; color: var(--accent); font-weight: 600; }
+  .stamp-btn.selected .stamp-extra { color: rgba(255,255,255,0.8); }
+
+  /* ── Connection type ── */
+  .conn-pills { display: flex; gap: 10px; }
+
+  /* ── Reset button ── */
+  .reset-bar { text-align: center; margin-top: 8px; }
+  .reset-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reset-btn:hover { background: var(--dark); }
+
+  /* ── Accessibility note ── */
+  .a11y-note {
+    max-width: 1100px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    text-align: center;
+    color: rgba(255,255,255,0.75);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ HEADER ════ -->
+<header>
+  <h1>🎧 Design Your Headphones <span>Modular · 3D-Printed · Made for You</span></h1>
+  <p>Pick every detail — colour, material, stamp, size &amp; noise mode — and see your creation live.</p>
+  <div class="badge-row">
+    <span class="tech-badge">BambuLab 3D Printing</span>
+    <span class="tech-badge">Sony ANC Technology</span>
+    <span class="tech-badge">Filaflex TPU</span>
+  </div>
+</header>
+
+<!-- ════ APP ════ -->
+<div class="app">
+
+  <!-- ── LEFT: LIVE PREVIEW ── -->
+  <div class="preview-panel">
+    <h2>Your Headphones</h2>
+
+    <div class="hp-preview">
+      <svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- Headband -->
+        <path id="headband" d="M55,150 Q55,45 130,38 Q205,45 205,150" fill="none" stroke="#555" stroke-width="13" stroke-linecap="round"/>
+        <!-- Headband cushion -->
+        <path id="headband-cushion" d="M90,80 Q130,55 170,80" fill="none" stroke="#888" stroke-width="9" stroke-linecap="round" opacity="0.5"/>
+
+        <!-- Left ear cup -->
+        <ellipse id="ear-left" cx="55" cy="162" rx="38" ry="48" fill="#888" stroke="#555" stroke-width="3"/>
+        <ellipse cx="55" cy="162" rx="26" ry="34" fill="#666" opacity="0.3"/>
+        <!-- Left cushion ring -->
+        <ellipse id="cushion-left" cx="55" cy="162" rx="36" ry="46" fill="none" stroke="#aaa" stroke-width="6" opacity="0.45"/>
+
+        <!-- Right ear cup -->
+        <ellipse id="ear-right" cx="205" cy="162" rx="38" ry="48" fill="#888" stroke="#555" stroke-width="3"/>
+        <ellipse cx="205" cy="162" rx="26" ry="34" fill="#666" opacity="0.3"/>
+        <!-- Right cushion ring -->
+        <ellipse id="cushion-right" cx="205" cy="162" rx="36" ry="46" fill="none" stroke="#aaa" stroke-width="6" opacity="0.45"/>
+
+        <!-- Stamp area (left cup) -->
+        <text id="stamp-icon" x="55" y="170" text-anchor="middle" font-size="30" opacity="0.85"></text>
+
+        <!-- Size label -->
+        <text id="size-label" x="130" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="#6c63a8" font-family="Nunito, sans-serif">SIZE M</text>
+
+        <!-- ANC waves (right cup) -->
+        <g id="anc-waves" opacity="0.6">
+          <path d="M245,145 Q258,162 245,180" fill="none" stroke="#6c63a8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M252,138 Q270,162 252,187" fill="none" stroke="#6c63a8" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Summary -->
+    <div class="config-summary" id="summary">
+      <div><span class="label">Type:</span> <span id="s-type">Over-ear Headphones</span></div>
+      <div><span class="label">Colour:</span> <span id="s-colour">Black</span></div>
+      <div><span class="label">Material:</span> <span id="s-material">Filaflex 70A TPU (Soft)</span></div>
+      <div><span class="label">Stamp:</span> <span id="s-stamp">None</span></div>
+      <div><span class="label">Size:</span> <span id="s-size">M</span></div>
+      <div><span class="label">Noise Mode:</span> <span id="s-noise">Full ANC</span></div>
+      <div><span class="label">Connection:</span> <span id="s-conn">Bluetooth</span></div>
+      <div class="price-line">Estimated: <span id="s-price">€89</span></div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT: OPTIONS ── -->
+  <div class="options-panel">
+
+    <!-- 1 · Type -->
+    <div class="option-card">
+      <h3><span class="icon">🎧</span> Headphone Type</h3>
+      <div class="pills" id="type-pills">
+        <button class="pill selected" data-val="overear" onclick="pick('type',this)">Over-ear<span class="sub">Full coverage</span></button>
+        <button class="pill" data-val="earbud" onclick="pick('type',this)">Earbuds<span class="sub">Compact &amp; light</span></button>
+      </div>
+    </div>
+
+    <!-- 2 · Colour -->
+    <div class="option-card">
+      <h3><span class="icon">🎨</span> Colour</h3>
+      <div class="swatches" id="colour-swatches">
+        <div class="swatch selected" style="background:#E84393" data-val="Pink" data-hex="#E84393" onclick="pickColour(this)"><span class="swatch-label">Pink</span></div>
+        <div class="swatch" style="background:#00B4D8" data-val="Cyan" data-hex="#00B4D8" onclick="pickColour(this)"><span class="swatch-label">Cyan</span></div>
+        <div class="swatch" style="background:#2DC67A" data-val="Green" data-hex="#2DC67A" onclick="pickColour(this)"><span class="swatch-label">Green</span></div>
+        <div class="swatch" style="background:#F0A500" data-val="Gold" data-hex="#F0A500" onclick="pickColour(this)"><span class="swatch-label">Gold</span></div>
+        <div class="swatch" style="background:#E63946" data-val="Red" data-hex="#E63946" onclick="pickColour(this)"><span class="swatch-label">Red</span></div>
+        <div class="swatch" style="background:#333" data-val="Black" data-hex="#333" onclick="pickColour(this)"><span class="swatch-label">Black</span></div>
+        <div class="swatch" style="background:#D5CFC4" data-val="Cream" data-hex="#D5CFC4" onclick="pickColour(this)"><span class="swatch-label">Cream</span></div>
+        <div class="swatch" style="background:#9B59B6" data-val="Lavender" data-hex="#9B59B6" onclick="pickColour(this)"><span class="swatch-label">Lavender</span></div>
+      </div>
+    </div>
+
+    <!-- 3 · Material -->
+    <div class="option-card">
+      <h3><span class="icon">🧵</span> Material</h3>
+      <div class="pills" id="material-pills">
+        <button class="pill selected" data-val="tpu" onclick="pick('material',this)">Filaflex 70A TPU<span class="sub">Softest · skin-safe</span></button>
+        <button class="pill" data-val="tpu95" onclick="pick('material',this)">TPU 95A<span class="sub">Firmer flex</span></button>
+        <button class="pill" data-val="pla" onclick="pick('material',this)">PLA<span class="sub">Rigid · matte finish</span></button>
+      </div>
+    </div>
+
+    <!-- 4 · Stamps / Graphics -->
+    <div class="option-card">
+      <h3><span class="icon">⭐</span> Stamps &amp; Graphics <span style="font-weight:400;font-size:0.75rem;color:#888;">(optional · extra cost)</span></h3>
+      <div class="stamps" id="stamp-grid">
+        <button class="stamp-btn" data-val="none" data-icon="" onclick="pickStamp(this)"><span style="font-size:1.1rem;">✕</span><span class="stamp-name">None</span></button>
+        <button class="stamp-btn" data-val="star" data-icon="⭐" onclick="pickStamp(this)">⭐<span class="stamp-name">Star</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="heart" data-icon="💜" onclick="pickStamp(this)">💜<span class="stamp-name">Heart</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="rainbow" data-icon="🌈" onclick="pickStamp(this)">🌈<span class="stamp-name">Rainbow</span><span class="stamp-extra">+€5</span></button>
+        <button class="stamp-btn" data-val="dino" data-icon="🦕" onclick="pickStamp(this)">🦕<span class="stamp-name">Dino</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="rocket" data-icon="🚀" onclick="pickStamp(this)">🚀<span class="stamp-name">Rocket</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="flower" data-icon="🌸" onclick="pickStamp(this)">🌸<span class="stamp-name">Flower</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="lightning" data-icon="⚡" onclick="pickStamp(this)">⚡<span class="stamp-name">Bolt</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="paw" data-icon="🐾" onclick="pickStamp(this)">🐾<span class="stamp-name">Paw</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="planet" data-icon="🪐" onclick="pickStamp(this)">🪐<span class="stamp-name">Planet</span><span class="stamp-extra">+€5</span></button>
+        <button class="stamp-btn" data-val="music" data-icon="🎵" onclick="pickStamp(this)">🎵<span class="stamp-name">Music</span><span class="stamp-extra">+€3</span></button>
+        <button class="stamp-btn" data-val="custom" data-icon="✏️" onclick="pickStamp(this)">✏️<span class="stamp-name">Custom</span><span class="stamp-extra">+€8</span></button>
+      </div>
+    </div>
+
+    <!-- 5 · Size -->
+    <div class="option-card">
+      <h3><span class="icon">📏</span> Size</h3>
+      <div class="pills" id="size-pills">
+        <button class="pill" data-val="S" onclick="pick('size',this)">S<span class="sub">Ages 4–6</span></button>
+        <button class="pill selected" data-val="M" onclick="pick('size',this)">M<span class="sub">Ages 7–10</span></button>
+        <button class="pill" data-val="L" onclick="pick('size',this)">L<span class="sub">Ages 11+</span></button>
+      </div>
+    </div>
+
+    <!-- 6 · Noise mode -->
+    <div class="option-card">
+      <h3><span class="icon">🔇</span> Noise Cancellation Mode</h3>
+      <div class="pills" id="noise-pills">
+        <button class="pill" data-val="vocal" onclick="pick('noise',this)">Vocal Isolation<span class="sub">Background suppressed</span></button>
+        <button class="pill" data-val="lowered" onclick="pick('noise',this)">Lowered Volume<span class="sub">Noise decreased</span></button>
+        <button class="pill selected" data-val="full" onclick="pick('noise',this)">Full ANC<span class="sub">Total silence</span></button>
+      </div>
+    </div>
+
+    <!-- 7 · Connection -->
+    <div class="option-card">
+      <h3><span class="icon">📡</span> Connection</h3>
+      <div class="pills conn-pills" id="conn-pills">
+        <button class="pill selected" data-val="bluetooth" onclick="pick('conn',this)">Bluetooth<span class="sub">Wireless freedom</span></button>
+        <button class="pill" data-val="wired" onclick="pick('conn',this)">Wired<span class="sub">3.5 mm jack</span></button>
+        <button class="pill" data-val="both" onclick="pick('conn',this)">Both<span class="sub">Hybrid · +€6</span></button>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div class="reset-bar">
+      <button class="reset-btn" onclick="resetAll()">🔄 Start Over</button>
+    </div>
+  </div>
+</div>
+
+<p class="a11y-note">All skin-contact parts use tested, hypoallergenic Filaflex 70A TPU · No personal data stored · Sizing via physical kit, no scans needed<br>BambuLab × Sony · Designed for neurodivergent children</p>
+
+<!-- ════ SCRIPT ════ -->
+<script>
+  // ── State ──
+  const state = {
+    type: 'overear',
+    colour: 'Pink',
+    colourHex: '#E84393',
+    material: 'tpu',
+    stamp: 'none',
+    stampIcon: '',
+    size: 'M',
+    noise: 'full',
+    conn: 'bluetooth'
+  };
+
+  const materialNames = { tpu: 'Filaflex 70A TPU (Soft)', tpu95: 'TPU 95A (Firm Flex)', pla: 'PLA (Rigid)' };
+  const noiseNames = { vocal: 'Vocal Isolation', lowered: 'Lowered Volume', full: 'Full ANC' };
+  const connNames = { bluetooth: 'Bluetooth', wired: 'Wired (3.5 mm)', both: 'Hybrid (BT + Wired)' };
+  const typeNames = { overear: 'Over-ear Headphones', earbud: 'Earbuds' };
+  const stampPrices = { none:0, star:3, heart:3, rainbow:5, dino:3, rocket:3, flower:3, lightning:3, paw:3, planet:5, music:3, custom:8 };
+
+  // ── Pickers ──
+  function pick(group, el) {
+    const container = el.parentElement;
+    container.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    state[group] = el.dataset.val;
+    update();
+  }
+
+  function pickColour(el) {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    state.colour = el.dataset.val;
+    state.colourHex = el.dataset.hex;
+    update();
+  }
+
+  function pickStamp(el) {
+    document.querySelectorAll('.stamp-btn').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    state.stamp = el.dataset.val;
+    state.stampIcon = el.dataset.icon || '';
+    update();
+  }
+
+  // ── Update preview ──
+  function update() {
+    const hex = state.colourHex;
+    const dark = shadeColor(hex, -30);
+
+    // Ear cups
+    document.getElementById('ear-left').setAttribute('fill', hex);
+    document.getElementById('ear-left').setAttribute('stroke', dark);
+    document.getElementById('ear-right').setAttribute('fill', hex);
+    document.getElementById('ear-right').setAttribute('stroke', dark);
+
+    // Headband
+    document.getElementById('headband').setAttribute('stroke', dark);
+    document.getElementById('headband-cushion').setAttribute('stroke', hex);
+
+    // Cushion rings
+    const cushionHex = shadeColor(hex, 30);
+    document.getElementById('cushion-left').setAttribute('stroke', cushionHex);
+    document.getElementById('cushion-right').setAttribute('stroke', cushionHex);
+
+    // Stamp
+    document.getElementById('stamp-icon').textContent = state.stampIcon;
+
+    // Size label
+    document.getElementById('size-label').textContent = 'SIZE ' + state.size;
+
+    // ANC waves visibility
+    document.getElementById('anc-waves').style.opacity = state.noise === 'full' ? '0.7' : state.noise === 'lowered' ? '0.35' : '0.15';
+
+    // Type visual tweak
+    const isEarbud = state.type === 'earbud';
+    document.getElementById('ear-left').setAttribute('rx', isEarbud ? '20' : '38');
+    document.getElementById('ear-left').setAttribute('ry', isEarbud ? '22' : '48');
+    document.getElementById('ear-right').setAttribute('rx', isEarbud ? '20' : '38');
+    document.getElementById('ear-right').setAttribute('ry', isEarbud ? '22' : '48');
+    document.getElementById('cushion-left').setAttribute('rx', isEarbud ? '18' : '36');
+    document.getElementById('cushion-left').setAttribute('ry', isEarbud ? '20' : '46');
+    document.getElementById('cushion-right').setAttribute('rx', isEarbud ? '18' : '36');
+    document.getElementById('cushion-right').setAttribute('ry', isEarbud ? '20' : '46');
+    document.getElementById('headband').style.opacity = isEarbud ? '0.25' : '1';
+    document.getElementById('headband-cushion').style.opacity = isEarbud ? '0.1' : '0.5';
+
+    // Summary text
+    document.getElementById('s-type').textContent = typeNames[state.type];
+    document.getElementById('s-colour').textContent = state.colour;
+    document.getElementById('s-material').textContent = materialNames[state.material];
+    document.getElementById('s-stamp').textContent = state.stamp === 'none' ? 'None' : state.stampIcon + ' ' + capitalize(state.stamp);
+    document.getElementById('s-size').textContent = state.size;
+    document.getElementById('s-noise').textContent = noiseNames[state.noise];
+    document.getElementById('s-conn').textContent = connNames[state.conn];
+
+    // Price
+    let price = state.type === 'earbud' ? 69 : 89;
+    price += stampPrices[state.stamp] || 0;
+    if (state.conn === 'both') price += 6;
+    if (state.material === 'pla') price -= 5;
+    document.getElementById('s-price').textContent = '€' + price;
+  }
+
+  function resetAll() {
+    // Reset pills
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    document.querySelector('#type-pills [data-val="overear"]').classList.add('selected');
+    document.querySelector('#material-pills [data-val="tpu"]').classList.add('selected');
+    document.querySelector('#size-pills [data-val="M"]').classList.add('selected');
+    document.querySelector('#noise-pills [data-val="full"]').classList.add('selected');
+    document.querySelector('#conn-pills [data-val="bluetooth"]').classList.add('selected');
+
+    // Reset colour
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    document.querySelector('.swatch[data-val="Pink"]').classList.add('selected');
+
+    // Reset stamps
+    document.querySelectorAll('.stamp-btn').forEach(s => s.classList.remove('selected'));
+    document.querySelector('.stamp-btn[data-val="none"]').classList.add('selected');
+
+    Object.assign(state, { type:'overear', colour:'Pink', colourHex:'#E84393', material:'tpu', stamp:'none', stampIcon:'', size:'M', noise:'full', conn:'bluetooth' });
+    update();
+  }
+
+  // Helpers
+  function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function shadeColor(col, amt) {
+    let num = parseInt(col.replace('#',''), 16);
+    let r = Math.min(255, Math.max(0, (num >> 16) + amt));
+    let g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+    let b = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+    return '#' + (0x1000000 + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  // Init
+  update();
+</script>
+</body>
+</html>
